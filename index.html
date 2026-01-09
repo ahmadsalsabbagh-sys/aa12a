@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم أبو نزار | تجربة ثلاثية الأبعاد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* === إعدادات الألوان والخطوط === */
+        :root {
+            --bg-dark: #1a1a1a;
+            --primary: #588157; /* أخضر فلافل */
+            --accent: #f4a261; /* ذهبي مقرمش */
+            --hummus: #e9c46a; /* لون الحمص */
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--white);
+            overflow-x: hidden;
+            perspective: 1000px; /* أساس الـ 3D */
+        }
+
+        /* === خلفية متحركة === */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #2d3e2c, #0f0f0f);
+            overflow: hidden;
+        }
+        
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            filter: blur(5px);
+            animation: float 10s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* === الهيدر === */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--hummus);
+            text-shadow: 0 0 10px rgba(233, 196, 106, 0.5);
+        }
+
+        /* === القسم الرئيسي (Hero) - مسرح 3D === */
+        .hero {
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .hero-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            transform: translateZ(50px); /* تقريب النص للكاميرا */
+        }
+
+        .big-title {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(to bottom, var(--hummus), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .hero-badge {
+            background: var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(88, 129, 87, 0.4);
+            display: inline-block;
+            margin-bottom: 20px;
+            transform: translateZ(30px);
+        }
+
+        /* === صور الطعام العائمة (3D Layers) === */
+        .floating-food {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+
+        .food-item {
+            position: absolute;
+            font-size: 4rem; /* استخدام إيموجي كبديل سريع للصور لضمان العمل */
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+            transition: transform 0.1s ease-out;
+        }
+
+        /* === كروت القائمة (Glassmorphism + 3D Tilt) === */
+        .menu-section {
+            padding: 50px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 50px;
+            color: var(--white);
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            perspective: 1000px;
+        }
+
+        .card-3d {
+            width: 300px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s ease;
+            transform-style: preserve-3d;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+
+        .card-content {
+            transform: translateZ(40px); /* إبراز المحتوى عن الكرت */
+            text-align: center;
+        }
+
+        .card-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--hummus);
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .price-tag {
+            background: var(--accent);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* === معلومات التواصل والخرائط === */
+        .info-bar {
+            background: linear-gradient(45deg, var(--primary), #2a9d8f);
+            padding: 40px;
+            margin: 50px 5%;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            transform: translateZ(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .info-item {
+            text-align: center;
+            margin: 10px;
+        }
+        
+        .info-item i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--hummus);
+        }
+
+        .btn-3d {
+            padding: 15px 40px;
+            background: var(--hummus);
+            color: #1a1a1a;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 0 #cba14d, 0 10px 10px rgba(0,0,0,0.3); /* ظل صلب للزر */
+        }
+
+        .btn-3d:active {
+            transform: translateY(10px);
+            box-shadow: 0 0 0 #cba14d, 0 0 0 rgba(0,0,0,0.3);
+        }
+
+        /* === التجاوب === */
+        @media (max-width: 768px) {
+            .big-title { font-size: 3rem; }
+            .hero { height: 80vh; }
+            .food-item { display: none; } /* إخفاء العناصر العائمة في الموبايل للأداء */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية ديناميكية -->
+    <div class="background-animation">
+        <div class="floating-shape" style="top: 10%; left: 10%; width: 100px; height: 100px; background: var(--primary); border-radius: 50%;"></div>
+        <div class="floating-shape" style="top: 70%; right: 10%; width: 150px; height: 150px; background: var(--hummus); border-radius: 50%;"></div>
+        <div class="floating-shape" style="top: 40%; left: 80%; width: 80px; height: 80px; background: var(--accent); border-radius: 30% 70%;"></div>
+    </div>
+
+    <nav>
+        <div class="logo">أبو نزار 3D</div>
+        <div style="color: var(--white); font-weight: bold;">⭐ 4.3</div>
+    </nav>
+
+    <!-- الهيدر التفاعلي -->
+    <header class="hero" id="hero-scene">
+        
+        <!-- عناصر عائمة (ستتحرك مع الماوس) -->
+        <div class="floating-food">
+            <!-- استخدام إيموجي كبديل للصور لتجنب الروابط المكسورة، يمكن استبدالها بصور png مفرغة -->
+            <div class="food-item" data-speed="2" style="top: 20%; left: 15%;">🧆</div>
+            <div class="food-item" data-speed="-2" style="top: 60%; right: 20%;">🥗</div>
+            <div class="food-item" data-speed="1" style="bottom: 20%; left: 30%;">🌶️</div>
+            <div class="food-item" data-speed="-1" style="top: 15%; right: 10%;">🥯</div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-badge">مغلق - يفتح السبت 6 ص</div>
+            <h1 class="big-title">نكهة عمّانية<br>تخطف الأنفاس</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 30px;">فلافل، حمص، وفول.. بطعم لم تتذوقه من قبل</p>
+            <button class="btn-3d" onclick="window.location.href='https://www.google.com/maps/dir/?api=1&destination=WWPG+7RH+Amman'">الخريطة <i class="fas fa-map-marked-alt"></i></button>
+        </div>
+    </header>
+
+    <!-- القائمة ثلاثية الأبعاد -->
+    <section class="menu-section">
+        <h2 class="section-title">القائمة المميزة</h2>
+        <div class="cards-container">
+            
+            <!-- كرت 1 -->
+            <div class="card-3d" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <div class="card-content">
+                    <img src="https://images.unsplash.com/photo-1577308856961-8e9ec50d0c6b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="حمص" class="card-img">
+                    <h3>حمص ملكي</h3>
+                    <p>طحينة فاخرة وزيت زيتون بلدي</p>
+                    <div class="price-tag">2.50 دينار</div>
+                </div>
+            </div>
+
+            <!-- كرت 2 -->
+            <div class="card-3d" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <div class="card-content">
+                    <img src="https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="فلافل" class="card-img">
+                    <h3>فلافل مقرمش</h3>
+                    <p>خلطة سرية عمرها 60 سنة</p>
+                    <div class="price-tag">1.00 دينار</div>
+                </div>
+            </div>
+
+            <!-- كرت 3 -->
+            <div class="card-3d" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <div class="card-content">
+                    <img src="https://images.unsplash.com/photo-1544415510-91a5fc58c973?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="فول" class="card-img">
+                    <h3>فول بالطحينة</h3>
+                    <p>وجبة الصباح المثالية</p>
+                    <div class="price-tag">1.50 دينار</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- شريط المعلومات -->
+    <div class="info-bar">
+        <div class="info-item">
+            <i class="fas fa-history"></i>
+            <h3>عراقة</h3>
+            <p>منذ 60 عاماً</p>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <h3>الموقع</h3>
+            <p>شارع طارق بن زياد</p>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-shopping-bag"></i>
+            <h3>الخدمة</h3>
+            <p>سفري (Takeaway)</p>
+        </div>
+    </div>
+
+    <!-- JavaScript للتفاعل -->
+    <script>
+        // حركة الـ Parallax للخلفية والعناصر العائمة
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth - e.pageX * 2) / 100;
+            const y = (window.innerHeight - e.pageY * 2) / 100;
+
+            document.querySelectorAll('.food-item').forEach(item => {
+                const speed = item.getAttribute('data-speed');
+                item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
+            });
+        });
+
+        // دالة الـ Tilt (الميلان) للكروت
+        function tilt(e, card) {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // حساب زاوية الدوران
+            const xCenter = rect.width / 2;
+            const yCenter = rect.height / 2;
+            const rotateX = ((y - yCenter) / yCenter) * -20; // دوران حول المحور X
+            const rotateY = ((x - xCenter) / xCenter) * 20;  // دوران حول المحور Y
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+        }
+
+        // إعادة الكرت لوضعه الطبيعي
+        function resetTilt(card) {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+        }
+    </script>
+</body>
+</html>
